@@ -42,7 +42,6 @@ function Form() {
     <div className="flex gap-4">
       <input value={NewTodo} onChange={HandleChange} type="text" placeholder="Ajouter une tâche..." className="input w-full" />
       <select value={Priority} onChange={HandleSelect} defaultValue="choisir une priorité" className="select w-full">
-        <option disabled={true}>choisir une priorité</option>
         {Option.map((option) => <option key={option}>{option}</option>)}
       </select>
       <button onClick={AddNewTodo} className="btn btn-soft rounded btn-primary">Ajouter</button>
