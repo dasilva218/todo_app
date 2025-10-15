@@ -1,13 +1,26 @@
-import { TodoType } from "@/types/dataType";
-
 export class TodoModel {
-  static getTodos() {
-    const GetTodos = localStorage.getItem("Todos");
-    const TodosList: TodoType[] | [] = GetTodos ? JSON.parse(GetTodos) : [];
-    return TodosList
+
+  id: number;
+  title: string;
+  priority: string;
+  completed?: boolean;
+
+  constructor(id: number, title: string, priority: string, completed: boolean = false) {
+    this.id = id;
+    this.title = title;
+    this.priority = priority;
+    this.completed = completed
   }
 
-  static addTodo(param: TodoType[]) {
+  static getTodos(): Promise<TodoModel[]> {
+    return new Promise((resolve, reject) => {
+      const dataLocalStorage = localStorage.getItem("Todos")
+      const TodosList = dataLocalStorage ? JSON.parse(dataLocalStorage) : [];
+      resolve(TodosList)
+    })
+  }
+
+  static addTodo(param: TodoModel[]) {
     return new Promise((resolve, reject) => {
       resolve(localStorage.setItem("Todos", JSON.stringify(param)));
     })

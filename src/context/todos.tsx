@@ -1,37 +1,43 @@
-'use client'
-import { TodoModel } from "@/model/todoModel";
-import { TodoType } from "@/types/dataType";
-import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react";
+"use client"
+import useFilter from "@/hook/useFilter"
+import useTasksSelect from "@/hook/useTasksSelect"
+import useTodos from "@/hook/useTodos"
+import { TodoModel } from "@/model/todoModel"
+import React, { createContext, Dispatch, SetStateAction, useContext } from "react"
 
-type contextType = {
-  todos: Array<TodoType>;
-  setTodos: Dispatch<SetStateAction<TodoType[]>>
+
+type dataContext = {
+  todos: TodoModel[];
+  setTodos: Dispatch<SetStateAction<TodoModel[]>>;
+  filter: string;
+  handleFilter: (item: string) => void;
+  tasksSelect: Set<number>;
+  selectAllTask: (id: number) => void;
+  setTasksSelect: Dispatch<SetStateAction<Set<number>>>
 }
 
-const data: contextType = {
+const data: dataContext = {
   todos: [],
-  setTodos: () => { }
+  setTodos: () => { },
+  filter: "",
+  handleFilter: () => { },
+  tasksSelect: new Set([]),
+  selectAllTask: () => { },
+  setTasksSelect: () => { }
 }
 
 const TodoContext = createContext(data)
 
-export default function TodosContextProvider({ children }: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const useTodosContext = () => useContext(TodoContext)
 
-  const [todos, setTodos] = useState<TodoType[]>([])
+export default function TodoProvider({ children }: Readonly<{ children: React.ReactNode }>) {
 
-  useEffect(() => {
-    const TodoList = TodoModel.getTodos()
-    setTodos(TodoList)
-  }, [])
+  const { todos, setTodos } = useTodos();
+  const { filter, handleFilter } = useFilter()
+  const { tasksSelect, selectAllTask, setTasksSelect } = useTasksSelect()
 
   return (
-    <TodoContext.Provider value={{ todos, setTodos }}>
+    <TodoContext.Provider value={{ todos, setTodos, filter, handleFilter, tasksSelect, selectAllTask, setTasksSelect }} >
       {children}
-    </TodoContext.Provider>
-  );
-
-}
-
-export const useTodosContext = () => useContext(TodoContext)
+    </TodoContext.Provider>)
+} 
